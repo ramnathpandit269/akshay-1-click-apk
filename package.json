@@ -1,7 +1,7 @@
 {
   "name": "akshay-1-click-apk",
   "version": "1.0.0",
-  "description": "Akshay 1-Click Android APK built via Capacitor & GitHub Actions",
+  "description": "Akshay 1 Click Apk Android APK built via Capacitor & GitHub Actions",
   "private": true,
   "scripts": {
     "cap:sync": "npx cap sync"
