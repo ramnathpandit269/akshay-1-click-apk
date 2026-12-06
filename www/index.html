@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AKSHAY 1-CLICK STUDIO</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg: #060913;
+      --card: #0d1324;
+      --card-2: #121a30;
+      --border: #1e2d4d;
+      --cyan: #00f0ff;
+      --emerald: #10b981;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #8fa3bf;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 84px;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(6, 9, 19, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-badge {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      color: #030712; font-weight: 900; display: grid; place-items: center; font-size: 15px;
+    }
+    .brand h1 { font-size: 14px; letter-spacing: 0.6px; color: var(--cyan); }
+    .conn-pill {
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      background: var(--card-2); border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+    .dot.ok { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+    .container { max-width: 640px; margin: 0 auto; padding: 14px; }
+    .page { display: none; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 13px; font-weight: 700; color: var(--cyan);
+      text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; margin-top: 10px; }
+    input, textarea, select {
+      width: 100%; background: #070b17; border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 11px 12px; font-size: 14px;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--cyan); }
+    textarea { min-height: 130px; font-family: monospace; font-size: 12px; resize: vertical; }
+
+    .btn {
+      width: 100%; border: none; border-radius: 11px; padding: 13px 16px;
+      font-size: 14px; font-weight: 700; cursor: pointer; touch-action: manipulation;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--cyan), #0284c7); color: #04101d; }
+    .btn-emerald { background: linear-gradient(135deg, var(--emerald), #059669); color: #03150e; }
+    .btn-outline { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-sm { padding: 8px 12px; font-size: 12px; width: auto; border-radius: 8px; }
+
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .upload-box {
+      border: 1.5px dashed #2b416e; border-radius: 12px; padding: 12px;
+      text-align: center; background: #080e1e; cursor: pointer;
+    }
+    .upload-box:active { border-color: var(--cyan); }
+    .icon-preview-wrap { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+    #iconPreview {
+      width: 56px; height: 56px; border-radius: 14px; border: 1px solid var(--border);
+      object-fit: cover; background: #070b17; display: none;
+    }
+
+    .repo-item {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 12px; margin-bottom: 9px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .repo-item h4 { font-size: 14px; color: #fff; word-break: break-all; }
+    .repo-item p { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .file-row {
+      padding: 9px 10px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-size: 13px;
+    }
+    .file-row:last-child { border-bottom: none; }
+
+    .terminal {
+      background: #03060d; border: 1px solid #16233b; border-radius: 10px;
+      padding: 10px; font-family: monospace; font-size: 11.5px; color: #7dd3fc;
+      max-height: 190px; overflow-y: auto; line-height: 1.55;
+    }
+    .terminal div.err { color: #f87171; }
+    .terminal div.ok { color: #34d399; }
+
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(10, 15, 29, 0.97); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; padding: 6px 2px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--cyan); font-weight: 700; }
+    .nav-btn span.ico { font-size: 18px; }
+
+    #toast {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+      background: #111c33; color: #fff; border: 1px solid var(--cyan);
+      padding: 10px 16px; border-radius: 999px; font-size: 12.5px;
+      z-index: 99; display: none; box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+      max-width: 92%; text-align: center;
+    }
+    .code-viewer {
+      background: #03060d; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; font-family: monospace; font-size: 11px; white-space: pre-wrap;
+      word-break: break-all; max-height: 240px; overflow-y: auto; color: #cbd5e1; margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-badge">AK</div>
+    <div>
+      <h1>AKSHAY 1-CLICK STUDIO</h1>
+      <div style="font-size:10px;color:var(--muted);">Real APK + Live Website Engine</div>
+    </div>
+  </div>
+  <div class="conn-pill" id="connPill">
+    <span class="dot" id="connDot"></span>
+    <span id="connUser">Not Connected</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- PAGE 1: NEW BUILD -->
+  <section id="page-build" class="page active">
+    <div class="card">
+      <div class="card-title"><span>1. Project & App Details</span></div>
+      <label>App Name (ऐप का नाम)</label>
+      <input type="text" id="appName" placeholder="e.g. Coaching Pro AI" />
+
+      <label>Package ID (यूनिक पैकेज नाम)</label>
+      <input type="text" id="appId" placeholder="e.g. com.akshay.coachingpro" />
+
+      <label>GitHub Repository Name (अंग्रेज़ी में बिना स्पेस)</label>
+      <input type="text" id="repoName" placeholder="e.g. coaching-pro-app" />
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>2. App Icon & Project Files</span></div>
+      <div class="upload-grid">
+        <div class="upload-box" id="pickProjectBtn">
+          <div style="font-size:22px;">➕</div>
+          <div style="font-size:12px;font-weight:700;margin-top:4px;">Add .HTML / .ZIP</div>
+          <div style="font-size:10px;color:var(--muted);" id="fileStatusText">कोई फाइल नहीं चुनी गई</div>
+        </div>
+        <div class="upload-box" id="pickIconBtn">
+          <div style="font-size:22px;">🖼️</div>
+          <div style="font-size:12px;font-weight:700;margin-top:4px;">App Icon (PNG/JPG)</div>
+          <div style="font-size:10px;color:var(--muted);" id="iconStatusText">कस्टम लोगो लगाएं</div>
+        </div>
+      </div>
+
+      <input type="file" id="projectFileInput" accept=".html,.htm,.zip" style="display:none;" />
+      <input type="file" id="iconFileInput" accept="image/*" style="display:none;" />
+
+      <div class="icon-preview-wrap" id="iconWrap" style="display:none;">
+        <img id="iconPreview" alt="Icon Preview" />
+        <div style="font-size:12px;color:var(--emerald);">✅ 1024x1024 App Icon तैयार है</div>
+      </div>
+
+      <label>या सीधे HTML कोड यहाँ पेस्ट करें (Optional अगर ऊपर फाइल चुनी है)</label>
+      <textarea id="htmlCodeInput" placeholder="<!DOCTYPE html><html>... यहाँ अपना पूरा HTML कोड पेस्ट करें ...</html>"></textarea>
+
+      <div style="margin-top:14px;">
+        <button class="btn btn-primary" id="startNewBuildBtn">⚡ 1-Click Build Website + Real .APK</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: REPOSITORIES -->
+  <section id="page-repos" class="page">
+    <div class="card">
+      <div class="card-title">
+        <span>📂 My GitHub Repositories</span>
+        <button class="btn btn-outline btn-sm" id="refreshReposBtn">🔄 Refresh</button>
+      </div>
+      <input type="text" id="repoSearch" placeholder="रिपॉजिटरी खोजें..." style="margin-bottom:10px;" />
+      <div id="repoListContainer">
+        <p style="font-size:12px;color:var(--muted);">Settings में टोकन डालें या Refresh दबाएं।</p>
+      </div>
+    </div>
+
+    <div class="card" id="repoInspectorCard" style="display:none;">
+      <div class="card-title">
+        <span id="inspRepoTitle">Repo Inspector</span>
+        <button class="btn btn-outline btn-sm" id="closeInspectorBtn">✕ बंद करें</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        यह बटन पूरी रिपॉजिटरी की सभी असली फाइलों को कॉपी करके असली APK और लाइव वेबसाइट बनाएगा (कोई डमी फाइल नहीं):
+      </p>
+      <button class="btn btn-emerald" id="buildFromRepoBtn">🚀 Build Real .APK + Website from This Repo</button>
+
+      <div style="margin-top:14px;font-size:12px;font-weight:700;color:var(--cyan);">Repository Files:</div>
+      <div id="repoFilesList" style="margin-top:6px;border:1px solid var(--border);border-radius:10px;"></div>
+      <div id="fileCodeViewer" class="code-viewer" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: BUILDS & DOWNLOADS -->
+  <section id="page-builds" class="page">
+    <div class="card">
+      <div class="card-title">
+        <span>⚡ Live Build & Direct Download</span>
+        <button class="btn btn-outline btn-sm" id="manualPollBtn">🔄 Check Now</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+        Active Repo: <strong id="activeBuildRepoText" style="color:#fff;">None</strong>
+      </div>
+
+      <div id="liveWebsiteBox" style="display:none;margin-bottom:10px;">
+        <a id="liveWebLink" href="#" target="_blank" class="btn btn-outline" style="text-decoration:none;border-color:var(--cyan);color:var(--cyan);">
+          🌐 Open Live Website
+        </a>
+      </div>
+
+      <div id="apkDownloadBox" style="display:none;margin-bottom:12px;">
+        <button class="btn btn-emerald" id="downloadApkBtn">📥 Direct Download Android .APK (.zip)</button>
+        <div style="font-size:11px;color:var(--emerald);margin-top:5px;text-align:center;" id="apkFileMeta"></div>
+      </div>
+
+      <div class="terminal" id="buildTerminal">
+        <div>> Ready. कोई प्रोजेक्ट बिल्ड करें या Repos टैब से चुनें।</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: SETTINGS -->
+  <section id="page-settings" class="page">
+    <div class="card">
+      <div class="card-title"><span>⚙️ GitHub Token Settings</span></div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5;">
+        अपना GitHub Personal Access Token (<code>ghp_...</code>) डालें जिसमें <b>repo</b> और <b>workflow</b> परमिशन चालू हो। यह केवल आपके फोन के ब्राउज़र में सेव रहता है।
+      </p>
+      <label>GitHub Personal Access Token</label>
+      <input type="password" id="ghTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn btn-primary" id="saveTokenBtn">💾 Save & Verify Token</button>
+        <button class="btn btn-danger btn-sm" id="clearTokenBtn">Delete</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div id="toast"></div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="build"><span class="ico">🚀</span><span>New Build</span></button>
+  <button class="nav-btn" data-tab="repos"><span class="ico">📂</span><span>Repos</span></button>
+  <button class="nav-btn" data-tab="builds"><span class="ico">📥</span><span>Builds</span></button>
+  <button class="nav-btn" data-tab="settings"><span class="ico">⚙️</span><span>Settings</span></button>
+</nav>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Safe Storage Wrapper (never crashes in sandbox/webview)
+  const memStore = {};
+  const store = {
+    get(k) { try { return localStorage.getItem(k) || memStore[k] || ""; } catch (e) { return memStore[k] || ""; } },
+    set(k, v) { memStore[k] = v; try { localStorage.setItem(k, v); } catch (e) {} },
+    del(k) { delete memStore[k]; try { localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  let ghToken = store.get("ak_gh_token");
+  let ghOwner = store.get("ak_gh_owner");
+  let uploadedFilesMap = {}; // path -> base64 content
+  let iconBase64 = "";
+  let allRepos = [];
+  let selectedRepo = null;
+  let activeBuildRepo = store.get("ak_last_repo");
+  let pollTimer = null;
+  let latestArtifactUrl = "";
+  let latestArtifactName = "app-debug-apk.zip";
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.style.display = "none"; }, 3200);
+  }
+
+  function logTerm(msg, type = "") {
+    const term = $("buildTerminal");
+    const line = document.createElement("div");
+    if (type) line.className = type;
+    line.textContent = "> " + msg;
+    term.appendChild(line);
+    term.scrollTop = term.scrollHeight;
+  }
+
+  // Navigation Tabs
+  function switchTab(tabName) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    $("page-" + tabName).classList.add("active");
+    document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add("active");
+    if (tabName === "repos" && ghToken && allRepos.length === 0) fetchRepos();
+  }
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  // UTF-8 Safe Base64 Encoder/Decoder
+  function strToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function base64ToStr(b64) {
+    const bin = atob(b64.replace(/\s/g, ""));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function arrayBufferToBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let bin = "";
+    for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  async function ghApi(path, method = "GET", body = null) {
+    if (!ghToken) throw new Error("पहले Settings में GitHub टोकन सेव करें!");
+    const opts = {
+      method,
+      headers: {
+        "Authorization": "Bearer " + ghToken,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      }
+    };
+    if (body) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    const res = await fetch("https://api.github.com" + path, opts);
+    if (res.status === 204) return null;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.message || ("GitHub Error " + res.status));
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  async function putFileToRepo(owner, repo, filePath, base64Content, msg) {
+    let sha = undefined;
+    try {
+      const existing = await ghApi(`/repos/${owner}/${repo}/contents/${filePath}`);
+      if (existing && existing.sha) sha = existing.sha;
+    } catch (e) {}
+    return ghApi(`/repos/${owner}/${repo}/contents/${filePath}`, "PUT", {
+      message: msg,
+      content: base64Content,
+      sha
+    });
+  }
+
+  // Verify Token
+  async function verifyToken(silent = false) {
+    if (!ghToken) return;
+    try {
+      const user = await ghApi("/user");
+      ghOwner = user.login;
+      store.set("ak_gh_owner", ghOwner);
+      $("connDot").classList.add("ok");
+      $("connUser").textContent = "@" + ghOwner;
+      if (!silent) showToast("Connected as @" + ghOwner);
+    } catch (e) {
+      $("connDot").classList.remove("ok");
+      $("connUser").textContent = "Invalid Token";
+      if (!silent) showToast("टोकन गलत है: " + e.message);
+    }
+  }
+
+  if (ghToken) {
+    $("ghTokenInput").value = ghToken;
+    verifyToken(true);
+  }
+
+  $("saveTokenBtn").addEventListener("click", async () => {
+    const val = $("ghTokenInput").value.trim();
+    if (!val) return showToast("कृपया टोकन पेस्ट करें");
+    ghToken = val;
+    store.set("ak_gh_token", val);
+    await verifyToken(false);
+  });
+
+  $("clearTokenBtn").addEventListener("click", () => {
+    ghToken = ""; ghOwner = "";
+    store.del("ak_gh_token"); store.del("ak_gh_owner");
+    $("ghTokenInput").value = "";
+    $("connDot").classList.remove("ok");
+    $("connUser").textContent = "Not Connected";
+    showToast("टोकन हटा दिया गया");
+  });
+
+  // Project File Picker (.html or .zip)
+  $("pickProjectBtn").addEventListener("click", () => $("projectFileInput").click());
+  $("projectFileInput").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    uploadedFilesMap = {};
+    if (file.name.endsWith(".zip")) {
+      showToast("ZIP फाइल अनज़िप हो रही है...");
+      const zip = await JSZip.loadAsync(file);
+      const entries = Object.keys(zip.files).filter(k => !zip.files[k].dir && !k.startsWith("__MACOSX"));
+      // Strip single root folder if all files are inside one folder
+      const firstParts = entries.map(p => p.split("/")[0]);
+      const commonPrefix = (firstParts.length > 1 && firstParts.every(p => p === firstParts[0] && entries[0].includes("/")))
+        ? firstParts[0] + "/" : "";
+
+      for (const path of entries) {
+        const cleanPath = commonPrefix ? path.slice(commonPrefix.length) : path;
+        if (!cleanPath) continue;
+        const buf = await zip.files[path].async("arraybuffer");
+        uploadedFilesMap[cleanPath] = arrayBufferToBase64(buf);
+      }
+      const count = Object.keys(uploadedFilesMap).length;
+      $("fileStatusText").textContent = `✅ ZIP: ${count} files ready`;
+      showToast(`ZIP से ${count} असली फाइलें लोड हो गईं!`);
+    } else {
+      const text = await file.text();
+      uploadedFilesMap["index.html"] = strToBase64(text);
+      $("htmlCodeInput").value = text;
+      $("fileStatusText").textContent = `✅ ${file.name} ready`;
+      showToast("HTML फाइल लोड हो गई!");
+    }
+    if (!$("repoName").value) {
+      $("repoName").value = file.name.replace(/\.[^/.]+$/, "").toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+    }
+  });
