@@ -4,485 +4,1457 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AKSHAY 1-CLICK STUDIO</title>
+  <!-- Tailwind CSS for crisp responsive layout & utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- JSZip for in-browser .zip extraction -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #060913;
-      --card: #0d1324;
-      --card-2: #121a30;
-      --border: #1e2d4d;
+      --card: #0c1222;
+      --card-elevated: #111a30;
+      --border: #1d2c4d;
       --cyan: #00f0ff;
       --emerald: #10b981;
       --danger: #ef4444;
-      --warn: #f59e0b;
-      --text: #e2e8f0;
-      --muted: #8fa3bf;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 84px;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.07), transparent 35%),
+        radial-gradient(circle at 85% 25%, rgba(16, 185, 129, 0.06), transparent 40%);
+      color: #e2e8f0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding-bottom: 88px;
       min-height: 100vh;
+      overflow-x: hidden;
     }
-    header {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(6, 9, 19, 0.94);
-      backdrop-filter: blur(10px);
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .glass-header {
+      background: rgba(6, 9, 19, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex; align-items: center; justify-content: space-between;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo-badge {
-      width: 34px; height: 34px; border-radius: 9px;
-      background: linear-gradient(135deg, var(--cyan), var(--emerald));
-      color: #030712; font-weight: 900; display: grid; place-items: center; font-size: 15px;
-    }
-    .brand h1 { font-size: 14px; letter-spacing: 0.6px; color: var(--cyan); }
-    .conn-pill {
-      font-size: 11px; padding: 4px 10px; border-radius: 999px;
-      background: var(--card-2); border: 1px solid var(--border);
-      display: flex; align-items: center; gap: 6px;
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
-    .dot.ok { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
-
-    .container { max-width: 640px; margin: 0 auto; padding: 14px; }
-    .page { display: none; animation: fadeIn 0.2s ease; }
-    .page.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-    .card {
+    .cyber-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
     }
-    .card-title {
-      font-size: 13px; font-weight: 700; color: var(--cyan);
-      text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 10px;
-      display: flex; align-items: center; justify-content: space-between;
+    .cyber-input {
+      background: #070c18;
+      border: 1px solid var(--border);
+      color: #f8fafc;
+      border-radius: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; margin-top: 10px; }
-    input, textarea, select {
-      width: 100%; background: #070b17; border: 1px solid var(--border);
-      color: var(--text); border-radius: 10px; padding: 11px 12px; font-size: 14px;
+    .cyber-input:focus {
       outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.14);
     }
-    input:focus, textarea:focus { border-color: var(--cyan); }
-    textarea { min-height: 130px; font-family: monospace; font-size: 12px; resize: vertical; }
-
-    .btn {
-      width: 100%; border: none; border-radius: 11px; padding: 13px 16px;
-      font-size: 14px; font-weight: 700; cursor: pointer; touch-action: manipulation;
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      transition: transform 0.1s, opacity 0.2s;
+    .btn-cyan {
+      background: linear-gradient(135deg, #00f0ff 0%, #0284c7 100%);
+      color: #030a16;
+      font-weight: 800;
+      box-shadow: 0 6px 20px -4px rgba(0, 240, 255, 0.45);
+      transition: transform 0.12s ease, filter 0.2s ease;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, var(--cyan), #0284c7); color: #04101d; }
-    .btn-emerald { background: linear-gradient(135deg, var(--emerald), #059669); color: #03150e; }
-    .btn-outline { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
-    .btn-sm { padding: 8px 12px; font-size: 12px; width: auto; border-radius: 8px; }
-
-    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .upload-box {
-      border: 1.5px dashed #2b416e; border-radius: 12px; padding: 12px;
-      text-align: center; background: #080e1e; cursor: pointer;
+    .btn-cyan:active { transform: scale(0.98); }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #02140d;
+      font-weight: 800;
+      box-shadow: 0 6px 20px -4px rgba(16, 185, 129, 0.45);
+      transition: transform 0.12s ease;
     }
-    .upload-box:active { border-color: var(--cyan); }
-    .icon-preview-wrap { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
-    #iconPreview {
-      width: 56px; height: 56px; border-radius: 14px; border: 1px solid var(--border);
-      object-fit: cover; background: #070b17; display: none;
+    .btn-emerald:active { transform: scale(0.98); }
+    .upload-dropzone {
+      background: #080e1e;
+      border: 1.5px dashed #29406e;
+      border-radius: 14px;
+      transition: all 0.2s ease;
     }
-
-    .repo-item {
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 11px; padding: 12px; margin-bottom: 9px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    .upload-dropzone:hover, .upload-dropzone:active {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.04);
     }
-    .repo-item h4 { font-size: 14px; color: #fff; word-break: break-all; }
-    .repo-item p { font-size: 11px; color: var(--muted); margin-top: 3px; }
-
-    .file-row {
-      padding: 9px 10px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; font-size: 13px;
+    .vis-pill-active {
+      background: rgba(0, 240, 255, 0.16);
+      border-color: #00f0ff;
+      color: #00f0ff;
     }
-    .file-row:last-child { border-bottom: none; }
-
-    .terminal {
-      background: #03060d; border: 1px solid #16233b; border-radius: 10px;
-      padding: 10px; font-family: monospace; font-size: 11.5px; color: #7dd3fc;
-      max-height: 190px; overflow-y: auto; line-height: 1.55;
+    .page-view {
+      display: none;
+      animation: pageSlide 0.22s ease-out;
     }
-    .terminal div.err { color: #f87171; }
-    .terminal div.ok { color: #34d399; }
-
-    nav.bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-      background: rgba(10, 15, 29, 0.97); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px;
+    .page-view.active {
+      display: block;
     }
-    .nav-btn {
-      background: none; border: none; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 11px; padding: 6px 2px; cursor: pointer;
+    @keyframes pageSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .nav-btn.active { color: var(--cyan); font-weight: 700; }
-    .nav-btn span.ico { font-size: 18px; }
-
-    #toast {
-      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
-      background: #111c33; color: #fff; border: 1px solid var(--cyan);
-      padding: 10px 16px; border-radius: 999px; font-size: 12.5px;
-      z-index: 99; display: none; box-shadow: 0 8px 25px rgba(0,0,0,0.6);
-      max-width: 92%; text-align: center;
+    .nav-bar {
+      background: rgba(9, 14, 28, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
     }
-    .code-viewer {
-      background: #03060d; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; font-family: monospace; font-size: 11px; white-space: pre-wrap;
-      word-break: break-all; max-height: 240px; overflow-y: auto; color: #cbd5e1; margin-top: 10px;
+    .nav-item {
+      color: #7c92b5;
+      transition: color 0.18s ease;
     }
+    .nav-item.active {
+      color: var(--cyan);
+    }
+    .nav-item.active .nav-pill {
+      background: rgba(0, 240, 255, 0.14);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: #ef4444;
+    }
+    .status-dot.connected {
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #050811; }
+    ::-webkit-scrollbar-thumb { background: #1e2e4f; border-radius: 999px; }
   </style>
 </head>
-<body>
+<body class="antialiased selection:bg-cyan-400 selection:text-slate-950">
 
-<header>
-  <div class="brand">
-    <div class="logo-badge">AK</div>
-    <div>
-      <h1>AKSHAY 1-CLICK STUDIO</h1>
-      <div style="font-size:10px;color:var(--muted);">Real APK + Live Website Engine</div>
-    </div>
-  </div>
-  <div class="conn-pill" id="connPill">
-    <span class="dot" id="connDot"></span>
-    <span id="connUser">Not Connected</span>
-  </div>
-</header>
-
-<div class="container">
-
-  <!-- PAGE 1: NEW BUILD -->
-  <section id="page-build" class="page active">
-    <div class="card">
-      <div class="card-title"><span>1. Project & App Details</span></div>
-      <label>App Name (ऐप का नाम)</label>
-      <input type="text" id="appName" placeholder="e.g. Coaching Pro AI" />
-
-      <label>Package ID (यूनिक पैकेज नाम)</label>
-      <input type="text" id="appId" placeholder="e.g. com.akshay.coachingpro" />
-
-      <label>GitHub Repository Name (अंग्रेज़ी में बिना स्पेस)</label>
-      <input type="text" id="repoName" placeholder="e.g. coaching-pro-app" />
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>2. App Icon & Project Files</span></div>
-      <div class="upload-grid">
-        <div class="upload-box" id="pickProjectBtn">
-          <div style="font-size:22px;">➕</div>
-          <div style="font-size:12px;font-weight:700;margin-top:4px;">Add .HTML / .ZIP</div>
-          <div style="font-size:10px;color:var(--muted);" id="fileStatusText">कोई फाइल नहीं चुनी गई</div>
+  <!-- TOP STICKY HEADER -->
+  <header class="glass-header sticky top-0 z-40 px-4 py-3">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00f0ff] to-[#10b981] flex items-center justify-center text-slate-950 font-black text-sm shadow-lg shadow-cyan-500/20">
+          AK
         </div>
-        <div class="upload-box" id="pickIconBtn">
-          <div style="font-size:22px;">🖼️</div>
-          <div style="font-size:12px;font-weight:700;margin-top:4px;">App Icon (PNG/JPG)</div>
-          <div style="font-size:10px;color:var(--muted);" id="iconStatusText">कस्टम लोगो लगाएं</div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-wide text-[#00f0ff] leading-tight">
+            AKSHAY 1-CLICK STUDIO
+          </h1>
+          <p class="text-[11px] text-slate-400 leading-tight">
+            Separate APK &amp; Website Builder
+          </p>
         </div>
       </div>
 
-      <input type="file" id="projectFileInput" accept=".html,.htm,.zip" style="display:none;" />
-      <input type="file" id="iconFileInput" accept="image/*" style="display:none;" />
-
-      <div class="icon-preview-wrap" id="iconWrap" style="display:none;">
-        <img id="iconPreview" alt="Icon Preview" />
-        <div style="font-size:12px;color:var(--emerald);">✅ 1024x1024 App Icon तैयार है</div>
-      </div>
-
-      <label>या सीधे HTML कोड यहाँ पेस्ट करें (Optional अगर ऊपर फाइल चुनी है)</label>
-      <textarea id="htmlCodeInput" placeholder="<!DOCTYPE html><html>... यहाँ अपना पूरा HTML कोड पेस्ट करें ...</html>"></textarea>
-
-      <div style="margin-top:14px;">
-        <button class="btn btn-primary" id="startNewBuildBtn">⚡ 1-Click Build Website + Real .APK</button>
-      </div>
+      <!-- Live Connection Status Pill -->
+      <button id="headerConnBtn" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#111a30] border border-[#1d2c4d] text-xs font-medium hover:border-cyan-400/50 transition">
+        <span id="connDot" class="status-dot"></span>
+        <span id="connLabel" class="text-slate-200 max-w-[115px] truncate">Not Connected</span>
+      </button>
     </div>
-  </section>
+  </header>
 
-  <!-- PAGE 2: REPOSITORIES -->
-  <section id="page-repos" class="page">
-    <div class="card">
-      <div class="card-title">
-        <span>📂 My GitHub Repositories</span>
-        <button class="btn btn-outline btn-sm" id="refreshReposBtn">🔄 Refresh</button>
+  <!-- SHARED HIDDEN INPUTS FOR LOGO PICKER -->
+  <input id="sharedLogoFileInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-xl mx-auto px-4 pt-4">
+
+    <!-- ==================== TAB 1: NEW BUILD ==================== -->
+    <section id="view-build" class="page-view active space-y-4">
+      <div class="cyber-card p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#00f0ff]">1. App &amp; Repository Setup</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">Clean Control</span>
+        </div>
+
+        <div>
+          <label for="appNameInput" class="block text-xs font-medium text-slate-300 mb-1.5">App / Website Name</label>
+          <input id="appNameInput" type="text" placeholder="e.g. Coaching Pro AI" class="cyber-input w-full px-3.5 py-2.5 text-sm" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="pkgIdInput" class="block text-xs font-medium text-slate-300 mb-1.5">Package ID (for APK)</label>
+            <input id="pkgIdInput" type="text" placeholder="com.akshay.coachingpro" class="cyber-input w-full px-3.5 py-2.5 text-sm font-mono-code" />
+          </div>
+          <div>
+            <label for="repoNameInput" class="block text-xs font-medium text-slate-300 mb-1.5">GitHub Repo Name</label>
+            <input id="repoNameInput" type="text" placeholder="coaching-pro-app" class="cyber-input w-full px-3.5 py-2.5 text-sm font-mono-code" />
+          </div>
+        </div>
+
+        <!-- Repository Visibility Control (Public vs Private) -->
+        <div>
+          <span class="block text-xs font-medium text-slate-300 mb-1.5">Repository Visibility (Public या Private चुनें)</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="visPublicBtn" type="button" class="vis-pill-active py-2.5 px-3 rounded-xl border border-[#1d2c4d] bg-[#080e1e] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
+              <span>🌐</span><span>Public</span>
+            </button>
+            <button id="visPrivateBtn" type="button" class="py-2.5 px-3 rounded-xl border border-[#1d2c4d] bg-[#080e1e] text-xs font-bold text-slate-400 flex items-center justify-center gap-1.5 cursor-pointer transition">
+              <span>🔒</span><span>Private</span>
+            </button>
+          </div>
+          <p id="visHintText" class="text-[11px] text-slate-400 mt-1.5">
+            🌐 Public: Free GitHub Pages वेबसाइट और APK दोनों के लिए उपयुक्त।
+          </p>
+        </div>
       </div>
-      <input type="text" id="repoSearch" placeholder="रिपॉजिटरी खोजें..." style="margin-bottom:10px;" />
-      <div id="repoListContainer">
-        <p style="font-size:12px;color:var(--muted);">Settings में टोकन डालें या Refresh दबाएं।</p>
+
+      <div class="cyber-card p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#00f0ff]">2. Project Files &amp; Logo (APK + Website)</span>
+          <button id="clearUploadBtn" type="button" class="text-[11px] text-slate-400 hover:text-rose-400">Reset All</button>
+        </div>
+
+        <!-- Side-by-Side Upload Cards -->
+        <div class="grid grid-cols-2 gap-3">
+          <button id="pickProjectCard" type="button" class="upload-dropzone p-3.5 text-center flex flex-col items-center justify-center min-h-[112px] cursor-pointer">
+            <span class="text-2xl mb-1">➕</span>
+            <span class="text-xs font-bold text-slate-100">Add .HTML / .ZIP</span>
+            <span id="projectFileBadge" class="text-[11px] text-slate-400 mt-1 line-clamp-1">Single HTML or ZIP</span>
+          </button>
+
+          <button id="pickLogoBuildCard" type="button" class="upload-dropzone p-3.5 text-center flex flex-col items-center justify-center min-h-[112px] cursor-pointer">
+            <span class="text-2xl mb-1">🖼️</span>
+            <span class="text-xs font-bold text-slate-100">App &amp; Web Logo</span>
+            <span id="logoBuildBadge" class="text-[11px] text-slate-400 mt-1 line-clamp-1">APK Icon + Favicon</span>
+          </button>
+        </div>
+
+        <input id="projectFileInput" type="file" accept=".html,.htm,.zip" class="hidden" />
+
+        <!-- Live Logo Preview Bar (Shared State) -->
+        <div id="buildLogoPreviewBar" class="hidden items-center justify-between gap-3 p-2.5 rounded-xl bg-[#080e1e] border border-emerald-500/30">
+          <div class="flex items-center gap-3 min-w-0">
+            <img id="buildLogoPreviewImg" alt="Logo Preview" class="w-12 h-12 rounded-2xl object-cover border border-slate-700 shadow-md shrink-0" />
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-emerald-400 truncate">✅ Logo Ready (APK + Website)</p>
+              <p class="text-[11px] text-slate-400 truncate">1024×1024 icon.png &amp; 192×192 favicon.png</p>
+            </div>
+          </div>
+          <button type="button" class="removeLogoTrigger text-xs text-rose-400 px-2 py-1 rounded hover:bg-rose-500/10">Remove</button>
+        </div>
+
+        <!-- Optional Manual HTML Code Paste -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="manualHtmlInput" class="text-xs font-medium text-slate-300">Or Paste HTML Code (Optional)</label>
+            <span id="extractedCountTag" class="text-[11px] text-cyan-400 font-mono-code"></span>
+          </div>
+          <textarea id="manualHtmlInput" rows="4" placeholder="<!DOCTYPE html><html>... Paste your HTML code here if not uploading a file ...</html>" class="cyber-input w-full p-3 text-xs font-mono-code leading-relaxed"></textarea>
+        </div>
+
+        <!-- TWO SEPARATE EXPLICIT BUILD BUTTONS -->
+        <div class="pt-1 space-y-2.5">
+          <p class="text-[11px] text-slate-400 text-center">जो बनाना है सिर्फ़ उसी बटन पर टैप करें (दोनों एक साथ नहीं बनेंगे):</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="buildApkOnlyBtn" type="button" class="btn-emerald w-full py-3.5 px-3.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+              <span>📱 Build Android .APK Only</span>
+            </button>
+            <button id="deployWebOnlyBtn" type="button" class="btn-cyan w-full py-3.5 px-3.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+              <span>🌐 Deploy Live Website Only</span>
+            </button>
+          </div>
+        </div>
       </div>
+    </section>
+
+    <!-- ==================== TAB 2: REPOS ==================== -->
+    <section id="view-repos" class="page-view space-y-4">
+      <div class="cyber-card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[#00f0ff]">📂 GitHub Repositories</h2>
+            <p class="text-[11px] text-slate-400">Select any repo to set Logo, Public/Private, APK or Website</p>
+          </div>
+          <button id="refreshReposBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#111a30] border border-[#1d2c4d] text-xs font-semibold text-cyan-300 hover:border-cyan-400">
+            🔄 Refresh
+          </button>
+        </div>
+
+        <input id="repoSearchInput" type="text" placeholder="Search repository by name..." class="cyber-input w-full px-3.5 py-2 text-sm" />
+
+        <div id="reposListContainer" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-0.5">
+          <div class="text-center py-6 text-xs text-slate-400">
+            Connect your GitHub Token in ⚙️ Settings, then tap Refresh.
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Repository Inspector -->
+      <div id="repoInspectorPanel" class="hidden cyber-card p-4 space-y-3.5 border-cyan-500/40">
+        <div class="flex items-center justify-between gap-2 border-b border-[#1d2c4d] pb-2.5">
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">Repository Control</span>
+            <h3 id="inspectorRepoTitle" class="text-sm font-extrabold text-white truncate">repo-name</h3>
+          </div>
+          <button id="closeInspectorBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs text-slate-300 hover:text-white">
+            ✕ Close
+          </button>
+        </div>
+
+        <!-- 1. Public / Private Visibility Switcher for Existing Repo -->
+        <div class="p-3 rounded-xl bg-[#080e1e] border border-[#1d2c4d] flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-slate-200">Visibility: <span id="inspVisStatus" class="text-cyan-300">Public</span></p>
+            <p class="text-[10px] text-slate-400">Switch repo between Public &amp; Private anytime</p>
+          </div>
+          <button id="toggleRepoVisBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#111a30] border border-cyan-500/40 text-xs font-bold text-cyan-300 hover:bg-cyan-500/10 cursor-pointer shrink-0">
+            Switch Visibility
+          </button>
+        </div>
+
+        <!-- 2. Custom App & Website Logo Picker INSIDE Repository Inspector -->
+        <div class="p-3 rounded-xl bg-[#080e1e] border border-[#1d2c4d] space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-200">🖼️ App Icon &amp; Website Favicon</p>
+              <p class="text-[10px] text-slate-400">Applies logo to APK icon &amp; Website browser tab</p>
+            </div>
+            <button id="pickLogoRepoBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer shrink-0">
+              Choose Logo
+            </button>
+          </div>
+
+          <div id="repoLogoPreviewBar" class="hidden items-center justify-between gap-2.5 pt-2 border-t border-[#16223d]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img id="repoLogoPreviewImg" alt="Repo Logo Preview" class="w-11 h-11 rounded-xl object-cover border border-slate-700 shrink-0" />
+              <div class="min-w-0">
+                <p class="text-[11px] font-bold text-emerald-400 truncate">✅ Custom Logo Attached</p>
+                <p class="text-[10px] text-slate-400 truncate">Will inject icon.png &amp; favicon.png on build</p>
+              </div>
+            </div>
+            <button type="button" class="removeLogoTrigger text-[11px] text-rose-400 px-2 py-1">Remove</button>
+          </div>
+        </div>
+
+        <!-- 3. TWO SEPARATE EXPLICIT ACTION BUTTONS FOR THIS REPO -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="repoApkOnlyBtn" type="button" class="btn-emerald w-full py-3 px-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>📱 Build Android .APK Only</span>
+          </button>
+          <button id="repoWebOnlyBtn" type="button" class="btn-cyan w-full py-3 px-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>🌐 Deploy Live Website Only</span>
+          </button>
+        </div>
+
+        <!-- File & Folder Browser -->
+        <div class="pt-1">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-200">File &amp; Folder Browser</span>
+            <span id="inspectorPathLabel" class="text-[11px] font-mono-code text-cyan-400">/</span>
+          </div>
+          <div id="repoFilesBrowser" class="rounded-xl bg-[#070c18] border border-[#1d2c4d] divide-y divide-[#16223d] max-h-52 overflow-y-auto"></div>
+        </div>
+
+        <!-- UTF-8 Source Code Viewer -->
+        <div id="sourceViewerWrap" class="hidden space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span id="viewingFileName" class="text-xs font-mono-code text-emerald-400 font-semibold">index.html</span>
+            <button id="closeSourceBtn" type="button" class="text-[11px] text-slate-400 hover:text-white">Hide Code</button>
+          </div>
+          <pre id="sourceCodeBox" class="p-3 rounded-xl bg-[#03060e] border border-[#1d2c4d] text-[11px] font-mono-code text-slate-200 overflow-x-auto max-h-56 whitespace-pre-wrap break-all"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BUILDS ==================== -->
+    <section id="view-builds" class="page-view space-y-4">
+      <div class="cyber-card p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[#00f0ff]">📥 Build Status &amp; Downloads</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">
+              Target Repo: <span id="activeRepoDisplay" class="font-mono-code text-white font-semibold">None</span>
+            </p>
+          </div>
+          <button id="pollNowBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#111a30] border border-[#1d2c4d] text-xs font-semibold text-cyan-300 hover:border-cyan-400">
+            🔄 Poll Status
+          </button>
+        </div>
+
+        <!-- Build Mode & Status Badge -->
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#080e1e] border border-[#1d2c4d]">
+          <span id="buildModeLabel" class="text-xs text-slate-400">Operation Status</span>
+          <span id="buildStatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">
+            Idle
+          </span>
+        </div>
+
+        <!-- Live Website Box (Shown ONLY when Website Deploy was run) -->
+        <div id="liveSiteContainer" class="hidden space-y-1.5">
+          <a id="liveSiteAnchor" href="#" target="_blank" rel="noopener noreferrer" class="btn-cyan w-full py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 no-underline">
+            <span>🌐 Open Live Website</span>
+          </a>
+          <p id="liveSiteUrlText" class="text-[11px] text-center text-cyan-300/80 font-mono-code truncate"></p>
+        </div>
+
+        <!-- Direct APK Download Box (Shown ONLY when APK Build succeeds) -->
+        <div id="apkReadyContainer" class="hidden space-y-1.5">
+          <button id="directDownloadApkBtn" type="button" class="btn-emerald w-full py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <span>📥 Download Android .APK (.zip)</span>
+          </button>
+          <p id="apkArtifactMeta" class="text-[11px] text-center text-emerald-400 font-mono-code"></p>
+        </div>
+
+        <!-- Live Scrolling Terminal Log -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Console Output</span>
+            <button id="clearLogBtn" type="button" class="text-[11px] text-slate-500 hover:text-slate-300">Clear</button>
+          </div>
+          <div id="terminalLog" class="p-3 rounded-xl bg-[#03060e] border border-[#172440] font-mono-code text-[11.5px] text-cyan-300 h-52 overflow-y-auto space-y-1 leading-relaxed">
+            <div class="text-slate-400">&gt; Ready. Choose APK Only or Website Only to start.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SETTINGS ==================== -->
+    <section id="view-settings" class="page-view space-y-4">
+      <div class="cyber-card p-4 space-y-4">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#00f0ff]">⚙️ GitHub API Credentials</h2>
+          <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+            Enter your GitHub Personal Access Token (<code class="text-cyan-300">ghp_...</code>) with <strong class="text-slate-200">repo</strong> and <strong class="text-slate-200">workflow</strong> permissions. Stored locally on your device only.
+          </p>
+        </div>
+
+        <div>
+          <label for="tokenInput" class="block text-xs font-medium text-slate-300 mb-1.5">Personal Access Token (ghp_...)</label>
+          <div class="relative flex items-center">
+            <input id="tokenInput" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" class="cyber-input w-full pl-3.5 pr-16 py-3 text-sm font-mono-code" />
+            <button id="toggleTokenVisBtn" type="button" class="absolute right-2.5 px-2.5 py-1 rounded-lg bg-[#111a30] text-[11px] font-semibold text-slate-300 hover:text-cyan-300">
+              Show
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button id="saveVerifyTokenBtn" type="button" class="btn-cyan flex-1 py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <span>💾 Save &amp; Verify Token</span>
+          </button>
+          <button id="deleteTokenBtn" type="button" class="py-3 px-4 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-sm font-bold hover:bg-rose-500/25 cursor-pointer">
+            Delete
+          </button>
+        </div>
+
+        <div id="accountInfoCard" class="hidden p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-3">
+          <img id="ghAvatarImg" alt="GitHub Avatar" class="w-10 h-10 rounded-full border border-emerald-400/50" />
+          <div>
+            <p class="text-xs font-bold text-emerald-400">Authenticated &amp; Ready</p>
+            <p id="ghUserDetail" class="text-xs text-slate-200 font-mono-code">@username</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CUSTOM FLOATING BOTTOM TOAST BAR -->
+  <div id="toastBar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] px-4 py-2.5 rounded-full bg-[#0f192e] border border-[#00f0ff]/60 text-xs font-semibold text-white shadow-2xl shadow-cyan-500/20 text-center">
+  </div>
+
+  <!-- BOTTOM 4-TAB NAVIGATION BAR -->
+  <nav class="nav-bar fixed bottom-0 left-0 right-0 z-40">
+    <div class="max-w-xl mx-auto grid grid-cols-4 py-1.5 px-2">
+      <button type="button" data-target="build" class="nav-item active flex flex-col items-center justify-center py-1 gap-0.5 cursor-pointer">
+        <span class="nav-pill px-3.5 py-0.5 rounded-full text-base">🚀</span>
+        <span class="text-[11px] font-semibold">New Build</span>
+      </button>
+      <button type="button" data-target="repos" class="nav-item flex flex-col items-center justify-center py-1 gap-0.5 cursor-pointer">
+        <span class="nav-pill px-3.5 py-0.5 rounded-full text-base">📂</span>
+        <span class="text-[11px] font-semibold">Repos</span>
+      </button>
+      <button type="button" data-target="builds" class="nav-item flex flex-col items-center justify-center py-1 gap-0.5 cursor-pointer">
+        <span class="nav-pill px-3.5 py-0.5 rounded-full text-base">📥</span>
+        <span class="text-[11px] font-semibold">Builds</span>
+      </button>
+      <button type="button" data-target="settings" class="nav-item flex flex-col items-center justify-center py-1 gap-0.5 cursor-pointer">
+        <span class="nav-pill px-3.5 py-0.5 rounded-full text-base">⚙️</span>
+        <span class="text-[11px] font-semibold">Settings</span>
+      </button>
     </div>
+  </nav>
 
-    <div class="card" id="repoInspectorCard" style="display:none;">
-      <div class="card-title">
-        <span id="inspRepoTitle">Repo Inspector</span>
-        <button class="btn btn-outline btn-sm" id="closeInspectorBtn">✕ बंद करें</button>
-      </div>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
-        यह बटन पूरी रिपॉजिटरी की सभी असली फाइलों को कॉपी करके असली APK और लाइव वेबसाइट बनाएगा (कोई डमी फाइल नहीं):
-      </p>
-      <button class="btn btn-emerald" id="buildFromRepoBtn">🚀 Build Real .APK + Website from This Repo</button>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Safe Storage Wrapper with In-Memory Fallback
+      const memoryFallback = {};
+      const safeStorage = {
+        get(key) {
+          try {
+            return window.localStorage.getItem(key) || memoryFallback[key] || "";
+          } catch (err) {
+            return memoryFallback[key] || "";
+          }
+        },
+        set(key, val) {
+          memoryFallback[key] = val;
+          try {
+            window.localStorage.setItem(key, val);
+          } catch (err) {}
+        },
+        remove(key) {
+          delete memoryFallback[key];
+          try {
+            window.localStorage.removeItem(key);
+          } catch (err) {}
+        }
+      };
 
-      <div style="margin-top:14px;font-size:12px;font-weight:700;color:var(--cyan);">Repository Files:</div>
-      <div id="repoFilesList" style="margin-top:6px;border:1px solid var(--border);border-radius:10px;"></div>
-      <div id="fileCodeViewer" class="code-viewer" style="display:none;"></div>
-    </div>
-  </section>
+      // Application State
+      let githubToken = safeStorage.get("akshay_studio_token");
+      let githubOwner = safeStorage.get("akshay_studio_owner");
+      let isNewRepoPrivate = false;
+      let projectFilesBase64 = {};  // path -> base64 content
+      let apkIcon1024Base64 = "";   // 1024x1024 PNG base64 for Capacitor APK
+      let webFavicon192Base64 = ""; // 192x192 PNG base64 for Website Favicon
+      let logoDataUrlPreview = "";
+      let reposCache = [];
+      let currentInspectedRepo = null;
+      let activeBuildRepo = safeStorage.get("akshay_studio_active_repo");
+      let pollIntervalId = null;
+      let artifactDownloadUrl = "";
+      let artifactZipFilename = "app-debug-apk.zip";
 
-  <!-- PAGE 3: BUILDS & DOWNLOADS -->
-  <section id="page-builds" class="page">
-    <div class="card">
-      <div class="card-title">
-        <span>⚡ Live Build & Direct Download</span>
-        <button class="btn btn-outline btn-sm" id="manualPollBtn">🔄 Check Now</button>
-      </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
-        Active Repo: <strong id="activeBuildRepoText" style="color:#fff;">None</strong>
-      </div>
+      const el = (id) => document.getElementById(id);
 
-      <div id="liveWebsiteBox" style="display:none;margin-bottom:10px;">
-        <a id="liveWebLink" href="#" target="_blank" class="btn btn-outline" style="text-decoration:none;border-color:var(--cyan);color:var(--cyan);">
-          🌐 Open Live Website
-        </a>
-      </div>
-
-      <div id="apkDownloadBox" style="display:none;margin-bottom:12px;">
-        <button class="btn btn-emerald" id="downloadApkBtn">📥 Direct Download Android .APK (.zip)</button>
-        <div style="font-size:11px;color:var(--emerald);margin-top:5px;text-align:center;" id="apkFileMeta"></div>
-      </div>
-
-      <div class="terminal" id="buildTerminal">
-        <div>> Ready. कोई प्रोजेक्ट बिल्ड करें या Repos टैब से चुनें।</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PAGE 4: SETTINGS -->
-  <section id="page-settings" class="page">
-    <div class="card">
-      <div class="card-title"><span>⚙️ GitHub Token Settings</span></div>
-      <p style="font-size:12px;color:var(--muted);line-height:1.5;">
-        अपना GitHub Personal Access Token (<code>ghp_...</code>) डालें जिसमें <b>repo</b> और <b>workflow</b> परमिशन चालू हो। यह केवल आपके फोन के ब्राउज़र में सेव रहता है।
-      </p>
-      <label>GitHub Personal Access Token</label>
-      <input type="password" id="ghTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
-
-      <div style="display:flex;gap:8px;margin-top:12px;">
-        <button class="btn btn-primary" id="saveTokenBtn">💾 Save & Verify Token</button>
-        <button class="btn btn-danger btn-sm" id="clearTokenBtn">Delete</button>
-      </div>
-    </div>
-  </section>
-
-</div>
-
-<div id="toast"></div>
-
-<nav class="bottom-nav">
-  <button class="nav-btn active" data-tab="build"><span class="ico">🚀</span><span>New Build</span></button>
-  <button class="nav-btn" data-tab="repos"><span class="ico">📂</span><span>Repos</span></button>
-  <button class="nav-btn" data-tab="builds"><span class="ico">📥</span><span>Builds</span></button>
-  <button class="nav-btn" data-tab="settings"><span class="ico">⚙️</span><span>Settings</span></button>
-</nav>
-
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  // Safe Storage Wrapper (never crashes in sandbox/webview)
-  const memStore = {};
-  const store = {
-    get(k) { try { return localStorage.getItem(k) || memStore[k] || ""; } catch (e) { return memStore[k] || ""; } },
-    set(k, v) { memStore[k] = v; try { localStorage.setItem(k, v); } catch (e) {} },
-    del(k) { delete memStore[k]; try { localStorage.removeItem(k); } catch (e) {} }
-  };
-
-  let ghToken = store.get("ak_gh_token");
-  let ghOwner = store.get("ak_gh_owner");
-  let uploadedFilesMap = {}; // path -> base64 content
-  let iconBase64 = "";
-  let allRepos = [];
-  let selectedRepo = null;
-  let activeBuildRepo = store.get("ak_last_repo");
-  let pollTimer = null;
-  let latestArtifactUrl = "";
-  let latestArtifactName = "app-debug-apk.zip";
-
-  const $ = (id) => document.getElementById(id);
-
-  function showToast(msg) {
-    const t = $("toast");
-    t.textContent = msg;
-    t.style.display = "block";
-    clearTimeout(t._timer);
-    t._timer = setTimeout(() => { t.style.display = "none"; }, 3200);
-  }
-
-  function logTerm(msg, type = "") {
-    const term = $("buildTerminal");
-    const line = document.createElement("div");
-    if (type) line.className = type;
-    line.textContent = "> " + msg;
-    term.appendChild(line);
-    term.scrollTop = term.scrollHeight;
-  }
-
-  // Navigation Tabs
-  function switchTab(tabName) {
-    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-    $("page-" + tabName).classList.add("active");
-    document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add("active");
-    if (tabName === "repos" && ghToken && allRepos.length === 0) fetchRepos();
-  }
-
-  document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-  });
-
-  // UTF-8 Safe Base64 Encoder/Decoder
-  function strToBase64(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = "";
-    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin);
-  }
-
-  function base64ToStr(b64) {
-    const bin = atob(b64.replace(/\s/g, ""));
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
-  }
-
-  function arrayBufferToBase64(buffer) {
-    const bytes = new Uint8Array(buffer);
-    let bin = "";
-    for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin);
-  }
-
-  async function ghApi(path, method = "GET", body = null) {
-    if (!ghToken) throw new Error("पहले Settings में GitHub टोकन सेव करें!");
-    const opts = {
-      method,
-      headers: {
-        "Authorization": "Bearer " + ghToken,
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28"
+      // Custom Floating Toast Bar (never uses alert/confirm/prompt)
+      let toastTimeout = null;
+      function showToast(message, isError = false) {
+        const bar = el("toastBar");
+        bar.textContent = message;
+        bar.style.borderColor = isError ? "#ef4444" : "rgba(0, 240, 255, 0.65)";
+        bar.style.color = isError ? "#fecaca" : "#ffffff";
+        bar.classList.remove("hidden");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          bar.classList.add("hidden");
+        }, 3600);
       }
-    };
-    if (body) {
-      opts.headers["Content-Type"] = "application/json";
-      opts.body = JSON.stringify(body);
-    }
-    const res = await fetch("https://api.github.com" + path, opts);
-    if (res.status === 204) return null;
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const err = new Error(data.message || ("GitHub Error " + res.status));
-      err.status = res.status;
-      throw err;
-    }
-    return data;
-  }
 
-  async function putFileToRepo(owner, repo, filePath, base64Content, msg) {
-    let sha = undefined;
-    try {
-      const existing = await ghApi(`/repos/${owner}/${repo}/contents/${filePath}`);
-      if (existing && existing.sha) sha = existing.sha;
-    } catch (e) {}
-    return ghApi(`/repos/${owner}/${repo}/contents/${filePath}`, "PUT", {
-      message: msg,
-      content: base64Content,
-      sha
+      // Live Terminal Logger
+      function appendLog(text, level = "info") {
+        const term = el("terminalLog");
+        const row = document.createElement("div");
+        const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        if (level === "error") row.className = "text-rose-400";
+        else if (level === "success") row.className = "text-emerald-400 font-semibold";
+        else if (level === "warn") row.className = "text-amber-300";
+        else row.className = "text-cyan-300";
+        row.textContent = `[${time}] > ${text}`;
+        term.appendChild(row);
+        term.scrollTop = term.scrollHeight;
+      }
+
+      // 4-Tab Navigation Controller
+      function switchTab(targetName) {
+        document.querySelectorAll(".page-view").forEach(sec => sec.classList.remove("active"));
+        document.querySelectorAll(".nav-item").forEach(btn => btn.classList.remove("active"));
+        const targetSection = el(`view-${targetName}`);
+        const targetBtn = document.querySelector(`.nav-item[data-target="${targetName}"]`);
+        if (targetSection) targetSection.classList.add("active");
+        if (targetBtn) targetBtn.classList.add("active");
+
+        if (targetName === "repos" && githubToken && reposCache.length === 0) {
+          loadUserRepositories();
+        }
+      }
+
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.target));
+      });
+      el("headerConnBtn").addEventListener("click", () => switchTab("settings"));
+
+      // Public / Private Visibility Toggle on New Build
+      function setNewRepoVisibility(isPrivate) {
+        isNewRepoPrivate = isPrivate;
+        if (isPrivate) {
+          el("visPrivateBtn").classList.add("vis-pill-active");
+          el("visPrivateBtn").classList.remove("text-slate-400");
+          el("visPublicBtn").classList.remove("vis-pill-active");
+          el("visPublicBtn").classList.add("text-slate-400");
+          el("visHintText").textContent = "🔒 Private: कोड गुप्त रहेगा (ध्यान दें: Free GitHub Pages केवल Public repo पर चलता है)।";
+        } else {
+          el("visPublicBtn").classList.add("vis-pill-active");
+          el("visPublicBtn").classList.remove("text-slate-400");
+          el("visPrivateBtn").classList.remove("vis-pill-active");
+          el("visPrivateBtn").classList.add("text-slate-400");
+          el("visHintText").textContent = "🌐 Public: Free GitHub Pages वेबसाइट और APK दोनों के लिए उपयुक्त।";
+        }
+      }
+      el("visPublicBtn").addEventListener("click", () => setNewRepoVisibility(false));
+      el("visPrivateBtn").addEventListener("click", () => setNewRepoVisibility(true));
+
+      // UTF-8 Safe Base64 Helpers
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
+      function base64ToUtf8(b64) {
+        const cleaned = b64.replace(/\s/g, "");
+        const binary = atob(cleaned);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+
+      function bufferToBase64(arrayBuffer) {
+        const bytes = new Uint8Array(arrayBuffer);
+        let binary = "";
+        for (let i = 0; i < bytes.byteLength; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
+      // Inject <link rel="icon" type="image/png" href="favicon.png"> into HTML head
+      function injectFaviconIntoHtmlBase64(htmlBase64) {
+        if (!webFavicon192Base64) return htmlBase64;
+        let html = base64ToUtf8(htmlBase64);
+        // Remove any existing favicon link tags so the new logo takes priority
+        html = html.replace(/<link[^>]*rel=["'](?:shortcut )?icon["'][^>]*>/gi, "");
+        const faviconTag = `\n  <link rel="icon" type="image/png" href="favicon.png" />\n  <link rel="apple-touch-icon" href="favicon.png" />`;
+        if (/<\/head>/i.test(html)) {
+          html = html.replace(/<\/head>/i, `${faviconTag}\n</head>`);
+        } else if (/<head>/i.test(html)) {
+          html = html.replace(/<head>/i, `<head>${faviconTag}`);
+        } else {
+          html = `<head>${faviconTag}</head>\n` + html;
+        }
+        return utf8ToBase64(html);
+      }
+
+      // GitHub REST API Helper
+      async function githubRequest(endpoint, method = "GET", payload = null) {
+        if (!githubToken) {
+          throw new Error("Please save your GitHub Token in Settings first.");
+        }
+        const headers = {
+          "Authorization": `Bearer ${githubToken}`,
+          "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28"
+        };
+        const options = { method, headers };
+        if (payload !== null) {
+          headers["Content-Type"] = "application/json";
+          options.body = JSON.stringify(payload);
+        }
+        const response = await fetch(`https://api.github.com${endpoint}`, options);
+        if (response.status === 204) return null;
+        const json = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const err = new Error(json.message || `GitHub API Error (${response.status})`);
+          err.status = res.status;
+          throw err;
+        }
+        return json;
+      }
+
+      // Create or Update File in GitHub Repository
+      async function upsertRepoFile(owner, repo, filePath, base64Data, commitMessage) {
+        let existingSha = undefined;
+        try {
+          const existing = await githubRequest(`/repos/${owner}/${repo}/contents/${encodeURI(filePath)}`);
+          if (existing && existing.sha) {
+            existingSha = existing.sha;
+          }
+        } catch (err) {}
+        const body = {
+          message: commitMessage,
+          content: base64Data
+        };
+        if (existingSha) body.sha = existingSha;
+        return githubRequest(`/repos/${owner}/${repo}/contents/${encodeURI(filePath)}`, "PUT", body);
+      }
+
+      // Verify GitHub Token
+      async function verifyGitHubConnection(silent = false) {
+        if (!githubToken) return;
+        try {
+          const user = await githubRequest("/user");
+          githubOwner = user.login;
+          safeStorage.set("akshay_studio_owner", githubOwner);
+
+          el("connDot").classList.add("connected");
+          el("connLabel").textContent = `@${githubOwner}`;
+          el("accountInfoCard").classList.remove("hidden");
+          el("ghAvatarImg").src = user.avatar_url || "";
+          el("ghUserDetail").textContent = `@${githubOwner} (${user.public_repos + (user.total_private_repos || 0)} repos)`;
+
+          if (!silent) showToast(`Connected as @${githubOwner}`);
+        } catch (err) {
+          el("connDot").classList.remove("connected");
+          el("connLabel").textContent = "Invalid Token";
+          el("accountInfoCard").classList.add("hidden");
+          if (!silent) showToast(`Token verification failed: ${err.message}`, true);
+        }
+      }
+
+      if (githubToken) {
+        el("tokenInput").value = githubToken;
+        verifyGitHubConnection(true);
+      }
+      if (activeBuildRepo && githubOwner) {
+        el("activeRepoDisplay").textContent = `${githubOwner}/${activeBuildRepo}`;
+      }
+
+      // Settings Handlers
+      el("toggleTokenVisBtn").addEventListener("click", () => {
+        const inp = el("tokenInput");
+        const isPass = inp.type === "password";
+        inp.type = isPass ? "text" : "password";
+        el("toggleTokenVisBtn").textContent = isPass ? "Hide" : "Show";
+      });
+
+      el("saveVerifyTokenBtn").addEventListener("click", async () => {
+        const val = el("tokenInput").value.trim();
+        if (!val) {
+          showToast("Please enter a GitHub token first.", true);
+          return;
+        }
+        githubToken = val;
+        safeStorage.set("akshay_studio_token", val);
+        await verifyGitHubConnection(false);
+      });
+
+      el("deleteTokenBtn").addEventListener("click", () => {
+        githubToken = "";
+        githubOwner = "";
+        safeStorage.remove("akshay_studio_token");
+        safeStorage.remove("akshay_studio_owner");
+        el("tokenInput").value = "";
+        el("connDot").classList.remove("connected");
+        el("connLabel").textContent = "Not Connected";
+        el("accountInfoCard").classList.add("hidden");
+        showToast("Token deleted from device.");
+      });
+
+      // Shared Logo Picker (Works in BOTH New Build AND Repo Inspector)
+      function syncLogoPreviewUI() {
+        if (logoDataUrlPreview && apkIcon1024Base64) {
+          el("buildLogoPreviewImg").src = logoDataUrlPreview;
+          el("buildLogoPreviewBar").classList.remove("hidden");
+          el("buildLogoPreviewBar").classList.add("flex");
+          el("logoBuildBadge").textContent = "✅ Logo Ready";
+          el("logoBuildBadge").className = "text-[11px] text-emerald-400 font-semibold mt-1";
+
+          el("repoLogoPreviewImg").src = logoDataUrlPreview;
+          el("repoLogoPreviewBar").classList.remove("hidden");
+          el("repoLogoPreviewBar").classList.add("flex");
+        } else {
+          el("buildLogoPreviewBar").classList.add("hidden");
+          el("buildLogoPreviewBar").classList.remove("flex");
+          el("logoBuildBadge").textContent = "APK Icon + Favicon";
+          el("logoBuildBadge").className = "text-[11px] text-slate-400 mt-1 line-clamp-1";
+
+          el("repoLogoPreviewBar").classList.add("hidden");
+          el("repoLogoPreviewBar").classList.remove("flex");
+        }
+      }
+
+      el("pickLogoBuildCard").addEventListener("click", () => el("sharedLogoFileInput").click());
+      el("pickLogoRepoBtn").addEventListener("click", () => el("sharedLogoFileInput").click());
+
+      el("sharedLogoFileInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            // 1. Render 1024x1024 PNG for Android Capacitor Icon
+            const c1024 = document.createElement("canvas");
+            c1024.width = 1024;
+            c1024.height = 1024;
+            c1024.getContext("2d").drawImage(img, 0, 0, 1024, 1024);
+            const url1024 = c1024.toDataURL("image/png");
+            apkIcon1024Base64 = url1024.split(",")[1];
+
+            // 2. Render 192x192 PNG for Website Favicon
+            const c192 = document.createElement("canvas");
+            c192.width = 192;
+            c192.height = 192;
+            c192.getContext("2d").drawImage(img, 0, 0, 192, 192);
+            const url192 = c192.toDataURL("image/png");
+            webFavicon192Base64 = url192.split(",")[1];
+
+            logoDataUrlPreview = url192;
+            syncLogoPreviewUI();
+            showToast("App Icon (1024×1024) & Website Favicon (192×192) ready!");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.querySelectorAll(".removeLogoTrigger").forEach(btn => {
+        btn.addEventListener("click", () => {
+          apkIcon1024Base64 = "";
+          webFavicon192Base64 = "";
+          logoDataUrlPreview = "";
+          el("sharedLogoFileInput").value = "";
+          syncLogoPreviewUI();
+          showToast("Logo removed.");
+        });
+      });
+
+      // Tab 1: Upload .HTML or .ZIP
+      el("pickProjectCard").addEventListener("click", () => el("projectFileInput").click());
+      el("projectFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        projectFilesBase64 = {};
+
+        try {
+          if (file.name.toLowerCase().endsWith(".zip")) {
+            showToast("Extracting .ZIP archive...");
+            const zip = await JSZip.loadAsync(file);
+            const rawEntries = Object.keys(zip.files).filter(
+              (name) => !zip.files[name].dir && !name.startsWith("__MACOSX/") && !name.includes("/.DS_Store")
+            );
+
+            const topSegments = rawEntries.map((p) => p.split("/")[0]);
+            const hasSingleWrapper =
+              rawEntries.length > 0 &&
+              rawEntries.every((p) => p.includes("/")) &&
+              topSegments.every((seg) => seg === topSegments[0]);
+            const wrapperPrefix = hasSingleWrapper ? `${topSegments[0]}/` : "";
+
+            for (const entryPath of rawEntries) {
+              const cleanPath = wrapperPrefix ? entryPath.slice(wrapperPrefix.length) : entryPath;
+              if (!cleanPath) continue;
+              const arrBuf = await zip.files[entryPath].async("arraybuffer");
+              projectFilesBase64[cleanPath] = bufferToBase64(arrBuf);
+            }
+
+            const total = Object.keys(projectFilesBase64).length;
+            el("projectFileBadge").textContent = `✅ ZIP (${total} files)`;
+            el("projectFileBadge").className = "text-[11px] text-emerald-400 font-semibold mt-1";
+            el("extractedCountTag").textContent = `${total} files extracted`;
+            showToast(`ZIP extracted: ${total} project files ready!`);
+          } else {
+            const htmlContent = await file.text();
+            projectFilesBase64["index.html"] = utf8ToBase64(htmlContent);
+            el("manualHtmlInput").value = htmlContent;
+            el("projectFileBadge").textContent = `✅ ${file.name}`;
+            el("projectFileBadge").className = "text-[11px] text-emerald-400 font-semibold mt-1";
+            el("extractedCountTag").textContent = "1 HTML file ready";
+            showToast(`Loaded ${file.name}`);
+          }
+
+          if (!el("repoNameInput").value.trim()) {
+            const suggested = file.name
+              .replace(/\.[^/.]+$/, "")
+              .toLowerCase()
+              .replace(/[^a-z0-9-]+/g, "-")
+              .replace(/^-+|-+$/g, "");
+            el("repoNameInput").value = suggested || "akshay-web-app";
+          }
+        } catch (err) {
+          showToast(`Failed to read file: ${err.message}`, true);
+        }
+      });
+
+      el("clearUploadBtn").addEventListener("click", () => {
+        projectFilesBase64 = {};
+        apkIcon1024Base64 = "";
+        webFavicon192Base64 = "";
+        logoDataUrlPreview = "";
+        el("projectFileInput").value = "";
+        el("sharedLogoFileInput").value = "";
+        el("manualHtmlInput").value = "";
+        el("projectFileBadge").textContent = "Single HTML or ZIP";
+        el("projectFileBadge").className = "text-[11px] text-slate-400 mt-1 line-clamp-1";
+        el("extractedCountTag").textContent = "";
+        syncLogoPreviewUI();
+        showToast("Reset all uploaded files & logo.");
+      });
+
+      // =========================================================================
+      // MODE A: BUILD ANDROID .APK ONLY (Does NOT deploy root website/GitHub Pages)
+      // =========================================================================
+      async function runApkOnlyPipeline(owner, repo, appName, packageId, filesMap) {
+        if (!filesMap["index.html"]) {
+          throw new Error("No index.html found in project! Aborting APK build.");
+        }
+
+        clearInterval(pollIntervalId);
+        el("buildModeLabel").textContent = "Mode: 📱 Android .APK Only";
+        el("liveSiteContainer").classList.add("hidden");
+        el("apkReadyContainer").classList.add("hidden");
+        updateBuildBadge("queued", null);
+
+        const filePaths = Object.keys(filesMap);
+        appendLog(`[APK ONLY] Uploading ${filePaths.length} real project files into www/...`);
+        for (const relPath of filePaths) {
+          await upsertRepoFile(owner, repo, `www/${relPath}`, filesMap[relPath], `Upload www/${relPath}`);
+        }
+
+        if (apkIcon1024Base64) {
+          appendLog("Injecting custom 1024×1024 app icon (assets/icon.png)...", "success");
+          await upsertRepoFile(owner, repo, "assets/icon.png", apkIcon1024Base64, "Add custom 1024x1024 Android icon");
+        }
+
+        const packageJsonObj = {
+          name: repo.toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+          version: "1.0.0",
+          private: true,
+          dependencies: {
+            "@capacitor/core": "^6.0.0",
+            "@capacitor/cli": "^6.0.0",
+            "@capacitor/android": "^6.0.0"
+          },
+          devDependencies: {
+            "@capacitor/assets": "^3.0.5"
+          }
+        };
+        await upsertRepoFile(owner, repo, "package.json", utf8ToBase64(JSON.stringify(packageJsonObj, null, 2)), "Configure Capacitor dependencies");
+
+        const capacitorConfigObj = {
+          appId: packageId,
+          appName: appName,
+          webDir: "www",
+          bundledWebRuntime: false
+        };
+        await upsertRepoFile(owner, repo, "capacitor.config.json", utf8ToBase64(JSON.stringify(capacitorConfigObj, null, 2)), "Configure capacitor.config.json");
+
+        const workflowContent = `name: Build Android APK
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 Temurin
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cache NPM and Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: \${{ runner.os }}-cap-gradle-\${{ hashFiles('package.json') }}
+          restore-keys: |
+            \${{ runner.os }}-cap-gradle-
+
+      - name: Install, Sync & Compile Debug APK
+        run: |
+          npm install --prefer-offline --no-audit --no-fund
+          npx cap add android
+          npx capacitor-assets generate --android || true
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --build-cache --parallel --daemon
+
+      - name: Upload Real Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: \${{ github.event.repository.name }}-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+`;
+        appendLog("Triggering fast cached GitHub Actions APK compilation...");
+        await upsertRepoFile(owner, repo, ".github/workflows/android-apk.yml", utf8ToBase64(workflowContent), "Build Android APK only");
+
+        activeBuildRepo = repo;
+        safeStorage.set("akshay_studio_active_repo", repo);
+        el("activeRepoDisplay").textContent = `${owner}/${repo}`;
+
+        appendLog("APK build queued! Website deployment skipped as requested.", "success");
+        startBuildPolling(owner, repo);
+      }
+
+      // =========================================================================
+      // MODE B: DEPLOY LIVE WEBSITE ONLY (Does NOT compile APK)
+      // =========================================================================
+      async function runWebsiteOnlyPipeline(owner, repo, filesMap, repoIsPrivate) {
+        if (!filesMap["index.html"]) {
+          throw new Error("No index.html found in project! Aborting website deploy.");
+        }
+
+        clearInterval(pollIntervalId);
+        el("buildModeLabel").textContent = "Mode: 🌐 Live Website Only";
+        el("apkReadyContainer").classList.add("hidden");
+        el("liveSiteContainer").classList.add("hidden");
+        updateBuildBadge("deploying", null);
+
+        if (repoIsPrivate) {
+          appendLog("Warning: Free GitHub accounts require a Public repo for GitHub Pages.", "warn");
+          showToast("Note: Free GitHub Pages requires a Public repo!", true);
+        }
+
+        const updatedFiles = { ...filesMap };
+        if (webFavicon192Base64) {
+          appendLog("Injecting website favicon (favicon.png) into <head>...", "success");
+          updatedFiles["favicon.png"] = webFavicon192Base64;
+          updatedFiles["index.html"] = injectFaviconIntoHtmlBase64(updatedFiles["index.html"]);
+        }
+
+        const paths = Object.keys(updatedFiles);
+        appendLog(`[WEBSITE ONLY] Deploying ${paths.length} website files to root...`);
+        for (const relPath of paths) {
+          await upsertRepoFile(owner, repo, relPath, updatedFiles[relPath], `Deploy ${relPath}`);
+        }
+
+        const repoDetails = await githubRequest(`/repos/${owner}/${repo}`);
+        const defaultBranch = repoDetails.default_branch || "main";
+
+        appendLog(`Enabling GitHub Pages on branch '${defaultBranch}'...`);
+        try {
+          await githubRequest(`/repos/${owner}/${repo}/pages`, "POST", {
+            source: { branch: defaultBranch, path: "/" }
+          });
+        } catch (pagesErr) {
+          // 409 means GitHub Pages is already active
+        }
+
+        activeBuildRepo = repo;
+        safeStorage.set("akshay_studio_active_repo", repo);
+        el("activeRepoDisplay").textContent = `${owner}/${repo}`;
+
+        const liveUrl = `https://${owner}.github.io/${repo}/`;
+        el("liveSiteAnchor").href = liveUrl;
+        el("liveSiteUrlText").textContent = liveUrl;
+        el("liveSiteContainer").classList.remove("hidden");
+        updateBuildBadge("completed", "success");
+
+        appendLog(`🎉 Live Website deployed! (APK build skipped as requested).`, "success");
+        appendLog(`URL: ${liveUrl} (takes ~30-60s to go live)`, "info");
+        showToast("Website deployed! Tap 'Open Live Website'.");
+      }
+
+      // Helper for Tab 1 New Build (APK Only or Website Only)
+      async function handleNewBuildAction(mode) {
+        if (!githubToken || !githubOwner) {
+          switchTab("settings");
+          showToast("Please configure your GitHub Token first.", true);
+          return;
+        }
+
+        const appName = el("appNameInput").value.trim() || "Akshay App";
+        const pkgId = el("pkgIdInput").value.trim() || "com.akshay.app";
+        const repoName = el("repoNameInput").value.trim().replace(/[^a-zA-Z0-9-_]/g, "-");
+        if (!repoName) {
+          showToast("Please enter a valid GitHub Repository Name.", true);
+          return;
+        }
+
+        const filesToDeploy = { ...projectFilesBase64 };
+        const manualHtml = el("manualHtmlInput").value.trim();
+        if (Object.keys(filesToDeploy).length === 0 && manualHtml) {
+          filesToDeploy["index.html"] = utf8ToBase64(manualHtml);
+        }
+
+        if (!filesToDeploy["index.html"]) {
+          showToast("Upload an .HTML/.ZIP file or paste HTML code first!", true);
+          return;
+        }
+
+        switchTab("builds");
+        el("terminalLog").innerHTML = "";
+        appendLog(`Preparing ${isNewRepoPrivate ? "Private" : "Public"} repository ${githubOwner}/${repoName}...`);
+
+        try {
+          let actualPrivate = isNewRepoPrivate;
+          try {
+            await githubRequest("/user/repos", "POST", {
+              name: repoName,
+              auto_init: true,
+              private: isNewRepoPrivate,
+              description: `${appName} - Built with AKSHAY 1-CLICK STUDIO`
+            });
+            appendLog(`Created ${isNewRepoPrivate ? "Private" : "Public"} repository: ${repoName}`, "success");
+          } catch (repoErr) {
+            appendLog(`Repository ${repoName} exists, updating visibility & files...`, "warn");
+            const updatedRepo = await githubRequest(`/repos/${githubOwner}/${repoName}`, "PATCH", {
+              private: isNewRepoPrivate
+            });
+            actualPrivate = updatedRepo.private;
+          }
+
+          if (mode === "apk") {
+            await runApkOnlyPipeline(githubOwner, repoName, appName, pkgId, filesToDeploy);
+          } else {
+            await runWebsiteOnlyPipeline(githubOwner, repoName, filesToDeploy, actualPrivate);
+          }
+        } catch (err) {
+          updateBuildBadge("completed", "failed");
+          appendLog(`Error: ${err.message}`, "error");
+          showToast(err.message, true);
+        }
+      }
+
+      el("buildApkOnlyBtn").addEventListener("click", () => handleNewBuildAction("apk"));
+      el("deployWebOnlyBtn").addEventListener("click", () => handleNewBuildAction("website"));
+
+      // Tab 2: Load & Render Repositories
+      async function loadUserRepositories() {
+        if (!githubToken) {
+          showToast("Save your GitHub Token in Settings first.", true);
+          return;
+        }
+        el("reposListContainer").innerHTML = `<div class="text-center py-6 text-xs text-cyan-300">Fetching repositories from GitHub...</div>`;
+        try {
+          reposCache = await githubRequest("/user/repos?sort=updated&per_page=50");
+          renderRepositoryList(reposCache);
+        } catch (err) {
+          el("reposListContainer").innerHTML = `<div class="text-center py-6 text-xs text-rose-400">${err.message}</div>`;
+        }
+      }
+
+      function renderRepositoryList(items) {
+        const container = el("reposListContainer");
+        if (!items || items.length === 0) {
+          container.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">No repositories found.</div>`;
+          return;
+        }
+        container.innerHTML = "";
+        items.forEach((repo) => {
+          const card = document.createElement("div");
+          card.className = "p-3 rounded-xl bg-[#080e1e] border border-[#1d2c4d] hover:border-cyan-400/50 transition flex items-center justify-between gap-2.5";
+          const updatedStr = new Date(repo.updated_at).toLocaleDateString();
+          const visBadge = repo.private
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">🔒 Private</span>`
+            : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">🌐 Public</span>`;
+          card.innerHTML = `
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h4 class="text-sm font-bold text-white truncate">${repo.name}</h4>
+                ${visBadge}
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Branch: ${repo.default_branch} • Updated ${updatedStr}</p>
+            </div>
+            <button type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-xs font-bold text-cyan-300 shrink-0">
+              Open
+            </button>
+          `;
+          card.querySelector("button").addEventListener("click", () => openRepoInspector(repo));
+          container.appendChild(card);
+        });
+      }
+
+      el("refreshReposBtn").addEventListener("click", loadUserRepositories);
+      el("repoSearchInput").addEventListener("input", (e) => {
+        const term = e.target.value.toLowerCase();
+        renderRepositoryList(reposCache.filter((r) => r.name.toLowerCase().includes(term)));
+      });
+
+      // Repository Inspector & File Browser
+      async function openRepoInspector(repoObj) {
+        currentInspectedRepo = repoObj;
+        el("repoInspectorPanel").classList.remove("hidden");
+        el("inspectorRepoTitle").textContent = `${repoObj.owner.login}/${repoObj.name}`;
+        el("inspVisStatus").textContent = repoObj.private ? "🔒 Private" : "🌐 Public";
+        el("sourceViewerWrap").classList.add("hidden");
+        syncLogoPreviewUI();
+        await browseRepoDirectory("");
+      }
+
+      // Toggle Public / Private Visibility on Existing Repository
+      el("toggleRepoVisBtn").addEventListener("click", async () => {
+        if (!currentInspectedRepo) return;
+        const owner = currentInspectedRepo.owner.login;
+        const repo = currentInspectedRepo.name;
+        const nextPrivate = !currentInspectedRepo.private;
+
+        el("toggleRepoVisBtn").disabled = true;
+        try {
+          const updated = await githubRequest(`/repos/${owner}/${repo}`, "PATCH", {
+            private: nextPrivate
+          });
+          currentInspectedRepo.private = updated.private;
+          el("inspVisStatus").textContent = updated.private ? "🔒 Private" : "🌐 Public";
+
+          // Update cached list UI
+          const idx = reposCache.findIndex((r) => r.id === updated.id);
+          if (idx !== -1) reposCache[idx].private = updated.private;
+          renderRepositoryList(reposCache);
+
+          if (updated.private) {
+            showToast("Repo set to Private (Note: Free GitHub Pages requires Public).");
+          } else {
+            showToast("Repo set to Public (Ready for GitHub Pages!).");
+          }
+        } catch (err) {
+          showToast(`Visibility update failed: ${err.message}`, true);
+        } finally {
+          el("toggleRepoVisBtn").disabled = false;
+        }
+      });
+
+      async function browseRepoDirectory(subPath) {
+        if (!currentInspectedRepo) return;
+        const owner = currentInspectedRepo.owner.login;
+        const repo = currentInspectedRepo.name;
+        el("inspectorPathLabel").textContent = subPath ? `/${subPath}` : "/";
+        const browser = el("repoFilesBrowser");
+        browser.innerHTML = `<div class="p-3 text-xs text-cyan-300">Loading directory...</div>`;
+
+        try {
+          const endpoint = subPath
+            ? `/repos/${owner}/${repo}/contents/${encodeURI(subPath)}`
+            : `/repos/${owner}/${repo}/contents`;
+          const entries = await githubRequest(endpoint);
+          browser.innerHTML = "";
+
+          if (subPath) {
+            const parentPath = subPath.includes("/") ? subPath.slice(0, subPath.lastIndexOf("/")) : "";
+            const backRow = document.createElement("div");
+            backRow.className = "px-3 py-2 text-xs font-mono-code text-amber-300 cursor-pointer hover:bg-slate-800/60";
+            backRow.textContent = "⬅ .. (Parent Folder)";
+            backRow.addEventListener("click", () => browseRepoDirectory(parentPath));
+            browser.appendChild(backRow);
+          }
+
+          const sorted = (Array.isArray(entries) ? entries : []).sort((a, b) => {
+            if (a.type === b.type) return a.name.localeCompare(b.name);
+            return a.type === "dir" ? -1 : 1;
+          });
+
+          sorted.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "px-3 py-2.5 flex items-center justify-between text-xs hover:bg-slate-800/50 cursor-pointer";
+            row.innerHTML = `
+              <span class="font-mono-code text-slate-200 truncate">${item.type === "dir" ? "📁" : "📄"} ${item.name}</span>
+              <span class="text-[11px] text-cyan-400 shrink-0">${item.type === "dir" ? "Open" : "View Code"}</span>
+            `;
+            row.addEventListener("click", async () => {
+              if (item.type === "dir") {
+                await browseRepoDirectory(item.path);
+              } else {
+                try {
+                  const fileData = await githubRequest(`/repos/${owner}/${repo}/contents/${encodeURI(item.path)}`);
+                  el("viewingFileName").textContent = item.path;
+                  el("sourceCodeBox").textContent = fileData.content
+                    ? base64ToUtf8(fileData.content)
+                    : "(Binary or large file)";
+                  el("sourceViewerWrap").classList.remove("hidden");
+                } catch (err) {
+                  showToast(`Could not read file: ${err.message}`, true);
+                }
+              }
+            });
+            browser.appendChild(row);
+          });
+        } catch (err) {
+          browser.innerHTML = `<div class="p-3 text-xs text-rose-400">${err.message}</div>`;
+        }
+      }
+
+      el("closeInspectorBtn").addEventListener("click", () => el("repoInspectorPanel").classList.add("hidden"));
+      el("closeSourceBtn").addEventListener("click", () => el("sourceViewerWrap").classList.add("hidden"));
+
+      // Helper to fetch full recursive real files from any GitHub Repository
+      async function fetchFullRealFilesFromRepo(owner, repo, branch) {
+        const treeRes = await githubRequest(`/repos/${owner}/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
+        const allBlobs = (treeRes.tree || []).filter(
+          (node) =>
+            node.type === "blob" &&
+            !node.path.startsWith(".git") &&
+            !node.path.startsWith(".github/") &&
+            !node.path.startsWith("android/") &&
+            !node.path.startsWith("node_modules/") &&
+            !node.path.startsWith("www/")
+        );
+
+        const hasDistIndex = allBlobs.some((b) => b.path === "dist/index.html");
+        const hasBuildIndex = allBlobs.some((b) => b.path === "build/index.html");
+        const folderPrefix = hasDistIndex ? "dist/" : hasBuildIndex ? "build/" : "";
+
+        const selectedBlobs = folderPrefix
+          ? allBlobs.filter((b) => b.path.startsWith(folderPrefix))
+          : allBlobs;
+
+        const realRepoFiles = {};
+        const skipConfigFiles = new Set(["package.json", "package-lock.json", "capacitor.config.json", "capacitor.config.ts"]);
+
+        for (const blob of selectedBlobs) {
+          const cleanRelPath = folderPrefix ? blob.path.slice(folderPrefix.length) : blob.path;
+          if (!cleanRelPath || skipConfigFiles.has(cleanRelPath)) continue;
+
+          const blobPayload = await githubRequest(`/repos/${owner}/${repo}/git/blobs/${blob.sha}`);
+          if (blobPayload && blobPayload.content) {
+            realRepoFiles[cleanRelPath] = blobPayload.content.replace(/\s/g, "");
+          }
+        }
+
+        if (!realRepoFiles["index.html"]) {
+          throw new Error("No index.html found in repository! Operation cancelled.");
+        }
+        return realRepoFiles;
+      }
+
+      // Separate Repo Inspector Actions: APK Only vs Website Only
+      async function handleRepoInspectorAction(mode) {
+        if (!currentInspectedRepo) return;
+        const owner = currentInspectedRepo.owner.login;
+        const repo = currentInspectedRepo.name;
+        const branch = currentInspectedRepo.default_branch || "main";
+
+        switchTab("builds");
+        el("terminalLog").innerHTML = "";
+        appendLog(`Scanning full recursive Git tree for ${owner}/${repo} (${branch})...`);
+
+        try {
+          const realFiles = await fetchFullRealFilesFromRepo(owner, repo, branch);
+          appendLog(`Verified ${Object.keys(realFiles).length} real project files.`, "success");
+
+          if (mode === "apk") {
+            const generatedPkg = "com.akshay." + repo.toLowerCase().replace(/[^a-z0-9]/g, "");
+            await runApkOnlyPipeline(owner, repo, repo, generatedPkg, realFiles);
+          } else {
+            await runWebsiteOnlyPipeline(owner, repo, realFiles, currentInspectedRepo.private);
+          }
+        } catch (err) {
+          updateBuildBadge("completed", "failed");
+          appendLog(`Repo Action Failed: ${err.message}`, "error");
+          showToast(err.message, true);
+        }
+      }
+
+      el("repoApkOnlyBtn").addEventListener("click", () => handleRepoInspectorAction("apk"));
+      el("repoWebOnlyBtn").addEventListener("click", () => handleRepoInspectorAction("website"));
+
+      // Tab 3: Live Build Polling & Direct APK Artifact Download
+      function updateBuildBadge(status, conclusion) {
+        const badge = el("buildStatusBadge");
+        if (status === "completed") {
+          if (conclusion === "success") {
+            badge.textContent = "✅ Success";
+            badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+          } else {
+            badge.textContent = `❌ Failed (${conclusion || "error"})`;
+            badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40";
+          }
+        } else if (status === "deploying") {
+          badge.textContent = "🌐 Deploying Pages...";
+          badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40";
+        } else {
+          badge.textContent = `⏳ ${status || "Queued"}...`;
+          badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40";
+        }
+      }
+
+      function startBuildPolling(owner, repo) {
+        clearInterval(pollIntervalId);
+        const pollOnce = async () => {
+          try {
+            const runsData = await githubRequest(`/repos/${owner}/${repo}/actions/runs?per_page=1`);
+            const latestRun = (runsData.workflow_runs || [])[0];
+            if (!latestRun) return;
+
+            updateBuildBadge(latestRun.status, latestRun.conclusion);
+            appendLog(`Workflow Run #${latestRun.run_number}: ${latestRun.status}${latestRun.conclusion ? " → " + latestRun.conclusion : ""}`);
+
+            if (latestRun.status === "completed") {
+              clearInterval(pollIntervalId);
+              if (latestRun.conclusion === "success") {
+                appendLog("Fetching compiled APK artifact...", "success");
+                const artifactsRes = await githubRequest(`/repos/${owner}/${repo}/actions/runs/${latestRun.id}/artifacts`);
+                const apkArtifact = (artifactsRes.artifacts || [])[0];
+                if (apkArtifact) {
+                  artifactDownloadUrl = apkArtifact.archive_download_url;
+                  artifactZipFilename = `${apkArtifact.name}.zip`;
+                  const sizeMb = (apkArtifact.size_in_bytes / (1024 * 1024)).toFixed(2);
+                  el("apkArtifactMeta").textContent = `${artifactZipFilename} • ${sizeMb} MB`;
+                  el("apkReadyContainer").classList.remove("hidden");
+                  showToast("Real Android APK is ready to download!");
+                }
+              } else {
+                appendLog("APK compilation failed. Check workflow logs on GitHub.", "error");
+              }
+            }
+          } catch (err) {
+            appendLog(`Polling warning: ${err.message}`, "warn");
+          }
+        };
+
+        setTimeout(pollOnce, 3500);
+        pollIntervalId = setInterval(pollOnce, 10000);
+      }
+
+      el("pollNowBtn").addEventListener("click", () => {
+        if (githubOwner && activeBuildRepo) {
+          startBuildPolling(githubOwner, activeBuildRepo);
+        } else {
+          showToast("No active APK build to poll.", true);
+        }
+      });
+
+      el("clearLogBtn").addEventListener("click", () => {
+        el("terminalLog").innerHTML = "";
+      });
+
+      el("directDownloadApkBtn").addEventListener("click", async () => {
+        if (!artifactDownloadUrl || !githubToken) {
+          showToast("Artifact URL not ready yet.", true);
+          return;
+        }
+        showToast("Downloading Android .APK (.zip)...");
+        appendLog(`Downloading ${artifactZipFilename}...`);
+
+        try {
+          const response = await fetch(artifactDownloadUrl, {
+            headers: {
+              "Authorization": `Bearer ${githubToken}`
+            }
+          });
+          if (!response.ok) {
+            throw new Error(`Download failed (${response.status})`);
+          }
+          const blob = await response.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = blobUrl;
+          link.download = artifactZipFilename;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(blobUrl);
+
+          appendLog(`Saved ${artifactZipFilename} to Downloads!`, "success");
+          showToast("✅ Saved to your Downloads folder!");
+        } catch (err) {
+          appendLog(`Download Error: ${err.message}`, "error");
+          showToast(err.message, true);
+        }
+      });
     });
-  }
-
-  // Verify Token
-  async function verifyToken(silent = false) {
-    if (!ghToken) return;
-    try {
-      const user = await ghApi("/user");
-      ghOwner = user.login;
-      store.set("ak_gh_owner", ghOwner);
-      $("connDot").classList.add("ok");
-      $("connUser").textContent = "@" + ghOwner;
-      if (!silent) showToast("Connected as @" + ghOwner);
-    } catch (e) {
-      $("connDot").classList.remove("ok");
-      $("connUser").textContent = "Invalid Token";
-      if (!silent) showToast("टोकन गलत है: " + e.message);
-    }
-  }
-
-  if (ghToken) {
-    $("ghTokenInput").value = ghToken;
-    verifyToken(true);
-  }
-
-  $("saveTokenBtn").addEventListener("click", async () => {
-    const val = $("ghTokenInput").value.trim();
-    if (!val) return showToast("कृपया टोकन पेस्ट करें");
-    ghToken = val;
-    store.set("ak_gh_token", val);
-    await verifyToken(false);
-  });
-
-  $("clearTokenBtn").addEventListener("click", () => {
-    ghToken = ""; ghOwner = "";
-    store.del("ak_gh_token"); store.del("ak_gh_owner");
-    $("ghTokenInput").value = "";
-    $("connDot").classList.remove("ok");
-    $("connUser").textContent = "Not Connected";
-    showToast("टोकन हटा दिया गया");
-  });
-
-  // Project File Picker (.html or .zip)
-  $("pickProjectBtn").addEventListener("click", () => $("projectFileInput").click());
-  $("projectFileInput").addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    uploadedFilesMap = {};
-    if (file.name.endsWith(".zip")) {
-      showToast("ZIP फाइल अनज़िप हो रही है...");
-      const zip = await JSZip.loadAsync(file);
-      const entries = Object.keys(zip.files).filter(k => !zip.files[k].dir && !k.startsWith("__MACOSX"));
-      // Strip single root folder if all files are inside one folder
-      const firstParts = entries.map(p => p.split("/")[0]);
-      const commonPrefix = (firstParts.length > 1 && firstParts.every(p => p === firstParts[0] && entries[0].includes("/")))
-        ? firstParts[0] + "/" : "";
-
-      for (const path of entries) {
-        const cleanPath = commonPrefix ? path.slice(commonPrefix.length) : path;
-        if (!cleanPath) continue;
-        const buf = await zip.files[path].async("arraybuffer");
-        uploadedFilesMap[cleanPath] = arrayBufferToBase64(buf);
-      }
-      const count = Object.keys(uploadedFilesMap).length;
-      $("fileStatusText").textContent = `✅ ZIP: ${count} files ready`;
-      showToast(`ZIP से ${count} असली फाइलें लोड हो गईं!`);
-    } else {
-      const text = await file.text();
-      uploadedFilesMap["index.html"] = strToBase64(text);
-      $("htmlCodeInput").value = text;
-      $("fileStatusText").textContent = `✅ ${file.name} ready`;
-      showToast("HTML फाइल लोड हो गई!");
-    }
-    if (!$("repoName").value) {
-      $("repoName").value = file.name.replace(/\.[^/.]+$/, "").toLowerCase().replace(/[^a-z0-9-]+/g, "-");
-    }
-  });
+  </script>
+</body>
+</html>
