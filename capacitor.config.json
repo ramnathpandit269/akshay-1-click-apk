@@ -1,6 +1,6 @@
 {
-  "appId": "com.akshay.akshay1clickapk",
-  "appName": "Akshay 1 Click Apk",
+  "appId": "com.Akshay1.Click",
+  "appName": "Akshay 1-Click",
   "webDir": "www",
   "bundledWebRuntime": false,
   "android": {
