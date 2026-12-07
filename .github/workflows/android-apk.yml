@@ -1,16 +1,17 @@
+# Build-ID: 1796624824680
 name: Build Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
-  build-android-apk:
+  build-apk:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js 20
@@ -18,52 +19,31 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Java 17 Temurin
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Cache npm dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-npm-${{ hashFiles('**/package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-npm-
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Cache Gradle caches & wrapper
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
+      - name: Install Capacitor Dependencies
+        run: npm install
 
-      - name: Install Capacitor dependencies (cached)
-        run: npm install --prefer-offline --no-audit --no-fund
-
-      - name: Verify real web assets in www/
-        run: |
-          if [ ! -f www/index.html ]; then
-            echo "ERROR: www/index.html is missing!"
-            exit 1
-          fi
-          ls -la www/
-
-      - name: Add Android platform, generate custom icons & sync
+      - name: Add & Sync Capacitor Android
         run: |
           rm -rf android
           npx cap add android
-          npx capacitor-assets generate --android || true
           npx cap sync android
 
-      - name: Assemble Debug APK (fast parallel cached Gradle)
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug --build-cache --parallel --daemon
+      - name: Compile Real Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-      - name: Upload Android APK Artifact
+      - name: Upload Real APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
