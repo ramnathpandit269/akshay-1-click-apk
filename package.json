@@ -1,7 +1,7 @@
 {
   "name": "akshay-1-click-apk",
   "version": "1.0.0",
-  "description": "Akshay 1 Click APK built via Akshay 1-Click APK Builder",
+  "description": "akshay 1 click apk built via Akshay 1-Click APK Builder",
   "private": true,
   "dependencies": {
     "@capacitor\/core": "^6.1.2",
